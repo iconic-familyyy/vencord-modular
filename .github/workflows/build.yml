@@ -59,7 +59,7 @@ jobs:
 
       - name: Build
         if: steps.sig.outputs.skip != 'true'
-        run: ./scripts/build.sh vencord "${{ github.repository }}"
+        run: bash scripts/build.sh vencord "${{ github.repository }}"
 
       - name: Publish release "build"
         if: steps.sig.outputs.skip != 'true'
