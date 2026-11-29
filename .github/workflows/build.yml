@@ -1,0 +1,74 @@
+name: Build Vencord (modular)
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"      # every 6 hours: picks up new upstream Vencord changes
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even if nothing changed"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "moduleLoader/**"
+      - "scripts/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the latest official Vencord
+        run: git clone --depth 1 https://github.com/Vendicated/Vencord.git vencord
+
+      - name: Check whether anything changed since the last build
+        id: sig
+        run: |
+          UP=$(git -C vencord rev-parse HEAD)
+          PL=$(find moduleLoader scripts -type f | sort | xargs sha1sum | sha1sum | cut -c1-12)
+          echo "${UP:0:12}-${PL}" > signature.txt
+          echo "upstream=${UP:0:12}" >> "$GITHUB_OUTPUT"
+          echo "sig=$(cat signature.txt)" >> "$GITHUB_OUTPUT"
+          SKIP=false
+          if gh release download build -p signature.txt -O old-signature.txt 2>/dev/null && cmp -s signature.txt old-signature.txt; then SKIP=true; fi
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then SKIP=false; fi
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+          echo "Signature $(cat signature.txt), skip=$SKIP"
+
+      - uses: actions/setup-node@v4
+        if: steps.sig.outputs.skip != 'true'
+        with:
+          node-version: 24
+
+      - name: Install pnpm (version pinned by Vencord)
+        if: steps.sig.outputs.skip != 'true'
+        run: npm i -g "pnpm@$(node -p "require('./vencord/package.json').packageManager.split('@')[1].split('+')[0]")"
+
+      - name: Build
+        if: steps.sig.outputs.skip != 'true'
+        run: ./scripts/build.sh vencord "${{ github.repository }}"
+
+      - name: Publish release "build"
+        if: steps.sig.outputs.skip != 'true'
+        run: |
+          mkdir out
+          cp vencord/dist/Vencord.user.js vencord/dist/extension-chrome.zip out/
+          cp vencord/src/userplugins/moduleLoader/dist-modules/*.module.js out/
+          cp signature.txt out/
+          gh release delete build --yes --cleanup-tag || true
+          gh release create build out/* \
+            --title "Vencord ${{ steps.sig.outputs.upstream }} + AntiCheatHelper" \
+            --notes "Automatic build. Signature: ${{ steps.sig.outputs.sig }}. Install Vencord.user.js with Tampermonkey/Violentmonkey; it updates itself from this release."
