@@ -1,0 +1,13 @@
+.vc-ml { margin-top: 12px; color: var(--text-normal); }
+.vc-ml-warn { background: rgba(240, 178, 50, 0.12); border-left: 3px solid #f0b232; padding: 8px 10px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+.vc-ml-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vc-ml-hint { color: var(--text-muted); font-size: 12px; }
+.vc-ml-msg { margin: 8px 0; font-size: 13px; }
+.vc-ml-mod { margin-top: 10px; padding: 10px; border: 1px solid var(--border-subtle, #3f4147); border-radius: 6px; }
+.vc-ml-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.vc-ml-btn { background: #3a3c43; color: #fff; border: 0; border-radius: 4px; padding: 6px 11px; font: 600 12px/1 sans-serif; cursor: pointer; }
+.vc-ml-btn:hover { background: #4a4d55; }
+.vc-ml-primary { background: #5865f2; display: inline-block; }
+.vc-ml-primary:hover { background: #4752c4; }
+.vc-ml-err { color: #f23f42; white-space: pre-wrap; font-size: 12px; margin: 8px 0 0; }
+.vc-ml-settings { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-subtle, #3f4147); }
