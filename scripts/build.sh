@@ -15,4 +15,5 @@ cd "$VC"
 pnpm install --frozen-lockfile
 node src/userplugins/moduleLoader/build-modules.mjs   # -> dist-modules/*.module.js + bundledModules.ts
 pnpm buildWeb                                         # -> dist/Vencord.user.js, dist/extension-chrome.zip, ...
+pnpm build --standalone --disable-updater             # -> dist/patcher.js, preload.js, renderer.js, renderer.css (Discord desktop)
 if [ -n "$REPO" ]; then node "$HERE/scripts/patch-userscript.mjs" dist/Vencord.user.js "$REPO"; fi

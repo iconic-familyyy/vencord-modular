@@ -24,7 +24,7 @@ What you get:
    On the left click **Build Vencord (modular)**, then **Run workflow** (right side) -> **Run workflow**.
    After about 3-5 minutes it shows a green check. *If it shows a red X:* click it, open the step that failed, copy the error text and send it to Claude.
 6. **Check the result.** Go back to the repository's main page; on the right under **Releases** there is one called **build**.
-   It contains `Vencord.user.js`, `anticheathelper-lite.module.js` and a zip.
+   It contains `Vencord.user.js`, `anticheathelper-lite.module.js`, the desktop files and a zip.
 7. **Install Tampermonkey in Opera** (search "Tampermonkey" in Opera's add-ons).
    If it says user scripts are disabled, open `opera://extensions`, click **Details** on Tampermonkey and turn on **Allow user scripts**
    (or **Developer mode**).
@@ -45,6 +45,31 @@ What you get:
   **Check for userscript updates** (menu names vary a little by version), then press Ctrl+R in Discord.
 * **AntiCheatHelper updates:** either import the new `anticheathelper-lite.module.js` in Discord (ModuleLoader -> **Import module**, then Ctrl+R),
   or replace the file in `moduleLoader/prebuilt` on GitHub and let the robot rebuild.
+
+## Discord desktop app (Windows)
+The same build also works in the normal Discord desktop app. The robot builds the desktop files too (`patcher.js`, `preload.js`,
+`renderer.js`, `renderer.css`) and puts them in the **build** release next to the browser script.
+
+**Install (about 2 minutes).** Open **PowerShell** (Start menu -> type PowerShell) and paste:
+```
+irm https://github.com/YOUR-GITHUB-NAME/vencord-modular/releases/download/build/install-desktop.ps1 -OutFile $env:TEMP\install-desktop.ps1; powershell -ExecutionPolicy Bypass -File $env:TEMP\install-desktop.ps1 -Repo YOUR-GITHUB-NAME/vencord-modular
+```
+(replace YOUR-GITHUB-NAME). It closes Discord (it asks first), downloads your build, patches Discord with the official Vencord installer,
+and creates a Task Scheduler job. Then open Discord: Settings -> Plugins -> **ModuleLoader**. AntiCheatHelper is built in;
+other modules must be imported again here (the desktop app and the browser keep separate module lists).
+
+**Updates.** The scheduled task "Vencord Modular Update" checks your release at sign-in and every 6 hours and replaces the files
+when something new was built. Press **Ctrl+R** in Discord to load them (restart Discord fully if it says the loader itself changed).
+To check right now: `powershell -ExecutionPolicy Bypass -File "%APPDATA%\Vencord\update-desktop.ps1" -Repo YOUR-GITHUB-NAME/vencord-modular`.
+The log is `%APPDATA%\Vencord\desktop-update.log`.
+
+**Important details**
+* Vencord's own built-in updater is switched off in this build on purpose. Otherwise it would replace your build with the official Vencord and ModuleLoader would vanish.
+* When **Discord itself** updates (new `app-1.0.xxxx` folder), the patch is lost. The scheduled task re-patches it by itself the next time
+  it runs while Discord is closed; or just run the install command again. Use `-NoAutoRepair` on the install command to turn that off.
+* Do not use the official Vencord installer's normal "Install" afterwards: it would download the official Vencord over yours.
+* Settings live in `%APPDATA%\Vencord\settings`. Remove everything with `uninstall-desktop.ps1` (same download link); your settings are kept.
+* This build is for the Windows desktop app. Discord from the Microsoft Store or Flatpak is not supported.
 
 ## Adding more modules
 See `MODULES.md`. In short: a module is one `.module.js` file; import it in ModuleLoader. To build your own, put its folder in
